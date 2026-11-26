@@ -1,0 +1,18 @@
+{% load static %}<!doctype html>
+<html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{% block title %}Best Doctor · বাংলাদেশের ডাক্তার ডিরেক্টরি{% endblock %}</title>
+<meta name="description" content="{% block description %}বিশেষজ্ঞতা, হাসপাতাল ও এলাকা অনুযায়ী ডাক্তার খুঁজুন।{% endblock %}">
+<link rel="canonical" href="{{ request.scheme }}://{{ request.get_host }}{{ request.path|urlencode }}">
+<meta property="og:site_name" content="Best Doctor"><meta property="og:title" content="{% firstof doctor item 'Best Doctor' %}">
+<link rel="stylesheet" href="{% static 'vendor/bootstrap.min.css' %}"><link rel="stylesheet" href="{% static 'vendor/bootstrap-icons.min.css' %}">
+<link rel="stylesheet" href="{% static 'site.css' %}"><script src="{% static 'site.js' %}" defer></script></head>
+<body><a href="#main" class="skip">Skip to content</a>
+<header><div class="wrap top"><a href="/" aria-label="Best Doctor home"><img class="logo" src="{% static 'images/logo.png' %}" alt="Best Doctor"></a>
+<button class="menu-toggle" aria-expanded="false" aria-controls="main-menu">MENU ☰</button>
+<nav id="main-menu">{% for link in menus.header %}<a href="{{ link.path }}"{% if link.path == '/doctor-registration/' %} class="pill"{% endif %}>{{ link.label }}</a>{% endfor %}<a href="{% if user.is_authenticated %}/dashboard/{% else %}/accounts/login/{% endif %}">{% if user.is_authenticated %}Dashboard{% else %}Login{% endif %}</a></nav></div></header>
+<a href="/doctor-registration/" class="banner"><img src="{% static 'images/registration-banner.png' %}" alt="আপনার চেম্বার ডিজিটালাইজ করুন · ডাক্তার রেজিস্ট্রেশন"></a>
+<main id="main">{% for message in messages %}<p class="notice wrap" role="status">{{ message }}</p>{% endfor %}{% block body %}{% endblock %}</main>
+<footer><div class="wrap footer-grid"><section><img class="logo" src="{% static 'images/logo.png' %}" alt="Best Doctor"><p>এলাকা, বিশেষজ্ঞতা ও হাসপাতাল অনুযায়ী আপনার প্রয়োজনীয় ডাক্তার খুঁজে পান।</p></section>
+<section><h2>দ্রুত লিংক</h2>{% for link in menus.footer %}<a href="{{ link.path }}">{{ link.label }}</a>{% endfor %}</section>
+<section><h2>নিউজলেটার</h2><form action="/newsletter/" method="post">{% csrf_token %}<label for="footer-email">ইমেইল</label><input id="footer-email" type="email" name="email" required><button>সাবস্ক্রাইব</button></form></section></div>{% if site_settings.preview_notice %}<p class="wrap">{{ site_settings.preview_notice }}</p>{% endif %}<div class="wrap copyright">© {% now "Y" %} Best Doctor</div></footer>
+</body></html>
