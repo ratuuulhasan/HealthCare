@@ -100,3 +100,23 @@ document.addEventListener('keydown', event => {
     menu.focus();
   }
 });
+
+// Search destinations have independent fields so doctor filters never reach hospital search.
+const searchLinks = document.querySelectorAll('[data-search-panel]');
+function selectSearch(panelId) {
+  searchLinks.forEach(link => {
+    const active = link.dataset.searchPanel === panelId;
+    link.classList.toggle('active', active);
+    if (active) link.setAttribute('aria-current', 'true');
+    else link.removeAttribute('aria-current');
+    document.getElementById(link.dataset.searchPanel).hidden = !active;
+  });
+}
+if (searchLinks.length) {
+  selectSearch(location.hash === '#hospital-search' ? 'hospital-search' : 'doctor-search');
+  searchLinks.forEach(link => link.addEventListener('click', event => {
+    event.preventDefault();
+    selectSearch(link.dataset.searchPanel);
+    document.getElementById(link.dataset.searchPanel).querySelector('input, select').focus();
+  }));
+}

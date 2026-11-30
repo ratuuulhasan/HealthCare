@@ -9,7 +9,7 @@
 <body><a href="#main" class="skip">Skip to content</a>
 <header><div class="wrap top"><a href="/" aria-label="Best Doctor home"><img class="logo" src="{% static 'images/logo.png' %}" alt="Best Doctor"></a>
 <button class="menu-toggle" aria-expanded="false" aria-controls="main-menu"><i class="bi bi-list"></i> মেনু</button>
-<nav id="main-menu">{% for link in menus.header %}<a href="{{ link.path }}"{% if link.path == '/doctor-registration/' %} class="pill"{% endif %}>{{ link.label }}</a>{% endfor %}<a href="{% if user.is_authenticated %}/dashboard/{% else %}/accounts/login/{% endif %}">{% if user.is_authenticated %}Dashboard{% else %}Login{% endif %}</a></nav></div></header>
+<nav id="main-menu" aria-label="প্রধান নেভিগেশন"><a href="/" {% if request.path == "/" %}aria-current="page"{% endif %}>হোম</a>{% for link in menus.header %}<a href="{{ link.path }}"{% if link.path == '/doctor-registration/' %} class="pill"{% endif %}>{{ link.label }}</a>{% endfor %}<a href="{% if user.is_authenticated %}/dashboard/{% else %}/accounts/login/{% endif %}">{% if user.is_authenticated %}ড্যাশবোর্ড{% else %}লগইন{% endif %}</a></nav></div></header>
 <main id="main">{% for message in messages %}<p class="notice wrap" role="status">{{ message }}</p>{% endfor %}{% block body %}{% endblock %}</main>
 <footer><div class="wrap footer-grid"><section><img class="logo" src="{% static 'images/logo.png' %}" alt="Best Doctor"><p>এলাকা, বিশেষজ্ঞতা ও হাসপাতাল অনুযায়ী আপনার প্রয়োজনীয় ডাক্তার খুঁজে পান।</p></section>
 <section><h2>দ্রুত লিংক</h2><a href="/about/">আমাদের সম্পর্কে</a>{% for link in menus.footer %}<a href="{{ link.path }}">{{ link.label }}</a>{% endfor %}</section>

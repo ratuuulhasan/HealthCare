@@ -4,10 +4,16 @@
 <section class="finder"><div class="wrap finder-inner">
   <div class="finder-copy"><h1>আপনার কাছাকাছি<br><em>বিশেষজ্ঞ ডাক্তার</em> খুঁজুন</h1>
   <p>{{ site_settings.hero_description|default:"আপনার এলাকা, হাসপাতাল ও বিশেষজ্ঞতা অনুযায়ী চিকিৎসক খুঁজে নিন। দেখুন চেম্বারের ঠিকানা ও রোগী দেখার সময়।" }}</p>
-  <div class="search-tabs"><a class="active" href="/doctors/#results">সব</a><a href="/doctors/#results">ডাক্তার</a><a href="/hospitals/">হাসপাতাল</a></div><form class="finder-form" id="doctor-search" method="get" action="/doctors/#results">
+  <div class="search-tabs" aria-label="অনুসন্ধানের ধরন"><a class="active" href="#doctor-search" data-search-panel="doctor-search" aria-current="true">ডাক্তার</a><a href="#hospital-search" data-search-panel="hospital-search">হাসপাতাল</a></div><form class="finder-form" id="doctor-search" method="get" action="/doctors/#results">
     <label><i class="bi bi-search"></i> ডাক্তার বা রোগের নাম<input type="search" name="q" value="{{ request.GET.q }}" placeholder="নাম বা উপসর্গ লিখুন"></label>
     {% include "directory/select.html" with name="specialty" label="বিশেষজ্ঞতা" rows=specialties %}
     <button>খুঁজুন <i class="bi bi-arrow-right"></i></button>
+  </form>
+  <form class="finder-form" id="hospital-search" method="get" action="/hospitals/">
+    <label>হাসপাতালের নাম<input type="search" name="q" placeholder="হাসপাতাল বা ডায়াগনস্টিক সেন্টার"></label>
+    {% include "directory/select.html" with name="location" label="এলাকা" rows=upazilas %}
+    {% include "directory/select.html" with name="specialty" label="বিশেষজ্ঞতা" rows=specialties %}
+    <button>হাসপাতাল খুঁজুন <i class="bi bi-arrow-right" aria-hidden="true"></i></button>
   </form>
   {% if tags %}<div class="popular">জনপ্রিয় অনুসন্ধান {% for label,count in tags|slice:":3" %}<a href="/doctors/?q={{ label|urlencode }}#results">{{ label }}</a>{% endfor %}</div>{% endif %}
   </div>
@@ -15,7 +21,7 @@
 </div></section>
 <section id="results" class="wrap section"><div class="line result-heading"><div><h2>ডাক্তার তালিকা</h2><small>{{ page.paginator.count }} জন চিকিৎসক পাওয়া গেছে</small></div>
 <label class="column-picker"><span class="visually-hidden">Results per row</span><select id="column-count"><option value="2">২ কলাম</option><option value="3" selected>৩ কলাম</option><option value="4">৪ কলাম</option></select></label>
-<button type="button" id="view-mode" aria-pressed="false">List view</button></div>
+{% if request.path == "/" %}<a class="all-listings" href="/doctors/#results">সব ডাক্তার →</a>{% endif %}<button type="button" id="view-mode" aria-pressed="false">List view</button></div>
 <details class="filter-panel"{% if request.GET %} open{% endif %}><summary><i class="bi bi-sliders"></i> বিস্তারিত ফিল্টার</summary>
 <div class="filters">
 {% include "directory/select.html" with name="division" label="বিভাগ" rows=divisions owner="doctor-search" %}
@@ -36,7 +42,13 @@
 {% if request.path == '/' %}
 <section class="directory-band"><div class="wrap section"><div class="line"><h2>বিশেষজ্ঞতা অনুযায়ী খুঁজুন</h2><a href="/specialties/">সব দেখুন →</a></div><div class="tiles">{% for s in specialties|slice:":6" %}<a href="/specialties/{{ s.slug }}/"><i class="bi bi-heart-pulse tile-icon"></i>{{ s }} <small>{{ s.total }} জন ডাক্তার</small></a>{% endfor %}</div></div></section>
 <section class="about-section"><div class="wrap about-grid"><img src="{% static 'images/about-doctors.webp' %}" alt="চিকিৎসক দল" loading="lazy"><div><p>আপনার চিকিৎসার তথ্য এক জায়গায়</p><h2>সহজে খুঁজুন আপনার প্রয়োজনের চিকিৎসক</h2><p>ডাক্তারের পরিচিতি, বিশেষজ্ঞতা ও চেম্বারের সময়সূচি দেখে আপনার সুবিধামতো যোগাযোগ করুন।</p><a class="button" href="/doctors/">ডাক্তার খুঁজুন →</a></div></div></section><section class="wrap section"><div class="line"><h2>হাসপাতাল ও ডায়াগনস্টিক সেন্টার</h2><a href="/hospitals/">সব দেখুন →</a></div><div class="tiles">{% for h in hospitals|slice:":6" %}<a href="/hospitals/{{ h.slug }}/"><i class="bi bi-hospital tile-icon"></i>{{ h }} <small>{{ h.total }} জন ডাক্তার</small></a>{% endfor %}</div></section>
-<a class="wrap banner" href="/doctor-registration/"><img src="{% static 'images/registration-banner.png' %}" alt="ডাক্তার রেজিস্ট্রেশন"></a>
-<div class="wrap section editorial"><section><h2><a href="/services/">চিকিৎসা সেবা →</a></h2>{% for a in services %}<a href="/services/{{ a.slug }}/">{{ a }}</a>{% empty %}<p>প্রকাশিত সেবা এখানে দেখা যাবে।</p>{% endfor %}</section>
-<section><h2><a href="/blog/">স্বাস্থ্য ব্লগ →</a></h2>{% for a in posts %}<a href="/blog/{{ a.slug }}/">{{ a }}</a>{% empty %}<p>প্রকাশিত স্বাস্থ্যবিষয়ক লেখা এখানে দেখা যাবে।</p>{% endfor %}</section></div>{% endif %}
+<section class="wrap section join-directory">
+  <div><h2>আপনার চেম্বারের তথ্য যুক্ত করুন</h2><p>রোগীদের কাছে আপনার পরিচিতি ও রোগী দেখার সময় পৌঁছে দিন। আবেদন পর্যালোচনার পরে প্রোফাইল প্রকাশ করা হয়।</p></div>
+  <a class="button" href="/doctor-registration/">ডাক্তার রেজিস্ট্রেশন <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+</section>
+<section class="wrap section"><div class="line"><h2>চিকিৎসা সেবা</h2><a href="/services/">সব সেবা →</a></div>
+<div class="tiles">{% for a in services %}<a href="/services/{{ a.slug }}/"><i class="bi bi-clipboard2-pulse tile-icon" aria-hidden="true"></i>{{ a }}{% if a.description %}<small>{{ a.description|truncatewords:24 }}</small>{% endif %}</a>{% empty %}<p>সেবার তথ্য জানতে <a href="/contact/">যোগাযোগ করুন</a>।</p>{% endfor %}</div></section>
+<section class="wrap section"><div class="line"><h2>স্বাস্থ্য ব্লগ</h2><a href="/blog/">সব লেখা →</a></div>
+<div class="cards article-cards">{% for a in posts %}<article class="panel">{% if a.image %}<a href="/blog/{{ a.slug }}/"><img class="cover" src="{{ a.image.url }}" alt="" loading="lazy"></a>{% endif %}<small>{{ a.updated|date:"d M Y" }}</small><h3><a href="/blog/{{ a.slug }}/">{{ a }}</a></h3><p>{{ a.description|truncatewords:30 }}</p></article>{% empty %}<div class="empty-content"><i class="bi bi-journal-medical" aria-hidden="true"></i><p>স্বাস্থ্যবিষয়ক লেখা এখনও প্রকাশিত হয়নি।</p><a href="/faq/">ডিরেক্টরি ব্যবহারের সাধারণ প্রশ্ন দেখুন →</a></div>{% endfor %}</div></section>
+{% endif %}
 {% endblock %}
