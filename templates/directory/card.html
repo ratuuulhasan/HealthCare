@@ -1,1 +1,14 @@
-{% load static %}<article class="doctor-card">{% if d.photo %}<img src="{{ d.photo.url }}" alt="{{ d }}" loading="lazy">{% elif d.reference_photo %}<img src="{% static d.reference_photo %}" alt="{{ d }}" loading="lazy">{% endif %}<div>{% if d.paid_featured or d.featured %}<small class="gold">★ Promoted</small>{% endif %}<h3><a href="{{ d.get_absolute_url }}">{{ d }}</a></h3><p>{{ d.degrees|truncatechars:130 }}</p><strong>{{ d.specialty }}</strong>{% if d.verified %} · Verified{% endif %}<p>{% if d.score %}★ {{ d.score|floatformat:1 }} · {% endif %}{% if d.experience %}{{ d.experience }} years experience{% endif %}</p><p>Fee · {% if d.min_fee != None %}৳{{ d.min_fee }}{% else %}Contact for fee{% endif %}</p><a href="{{ d.get_absolute_url }}">View Profile</a> {% if d.chambers.all and d.consultation_types %}<a class="button" href="{{ d.get_absolute_url }}#booking">Book Appointment</a>{% endif %}</div></article>
+{% load static %}
+<article class="doctor-card">
+  <div class="doctor-intro">
+    {% if d.photo %}<img src="{{ d.photo.url }}" alt="" loading="lazy">{% elif d.reference_photo %}<img src="{% static d.reference_photo %}" alt="" loading="lazy">{% else %}<span class="portrait-fallback"><i class="bi bi-person"></i></span>{% endif %}
+    <div><strong>{{ d.specialty }}</strong><h3><a href="{{ d.get_absolute_url }}">{{ d }}</a></h3>
+    {% if d.verified %}<small><i class="bi bi-patch-check-fill"></i> যাচাইকৃত</small>{% endif %}
+    {% if d.paid_featured or d.featured %}<small class="gold">★ Promoted</small>{% endif %}</div>
+  </div>
+  <p class="credentials">{{ d.degrees|truncatechars:130 }}</p>
+  {% if d.hospital %}<p><i class="bi bi-hospital"></i> {{ d.hospital }}</p>{% endif %}
+  {% if d.score or d.experience %}<p>{% if d.score %}★ {{ d.score|floatformat:1 }} {% endif %}{% if d.experience %}{{ d.experience }} বছরের অভিজ্ঞতা{% endif %}</p>{% endif %}
+  <p><i class="bi bi-wallet2"></i> {% if d.min_fee != None %}ফি ৳{{ d.min_fee }}{% else %}ফি জানতে যোগাযোগ করুন{% endif %}</p>
+  <div class="doctor-actions"><a href="{{ d.get_absolute_url }}">প্রোফাইল দেখুন →</a>{% if d.chambers.all and d.consultation_types %}<a href="{{ d.get_absolute_url }}#booking"><i class="bi bi-calendar2"></i> অ্যাপয়েন্টমেন্ট</a>{% endif %}</div>
+</article>

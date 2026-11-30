@@ -21,7 +21,7 @@ from billing.views import review_request
 from care.availability import slots
 from directory.claims import claim, decide
 from billing.catalog import cart, catalog, checkout
-from django.views.generic import RedirectView
+from django.views.generic import RedirectView, TemplateView
 from billing.views import manage as manage_subscription
 
 
@@ -54,6 +54,7 @@ class Pages(Sitemap):
 
 
 urlpatterns = [
+    path("about/", TemplateView.as_view(template_name="about.html")),
     path("operations/billing-requests/<int:pk>/", review_request),
     path("accounts/resend/", accounts.resend_activation),
     path("chambers/<int:pk>/slots/", slots),

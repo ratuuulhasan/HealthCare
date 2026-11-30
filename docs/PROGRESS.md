@@ -29,3 +29,23 @@ Staff can now edit header and footer navigation in Operations. Bengali FAQ entri
 2. Obtain any private plugin export needed to migrate accounts, verified evidence, billing history and appointments. Agree on account activation and consent for historical records.
 3. Complete feature parity for plan entitlements, payment reconciliation, profile editing and any remaining differences identified in browser QA and the website audit.
 4. Configure SMTP, shared-cache rate limiting, media storage, domain, HTTPS and backups. Test the real email and merchant systems separately. Perform a migration rehearsal and authorize cutover.
+
+## Frontend approval checkpoint · 1 December 2026
+
+Reviewed the live Best Doctor homepage and RadiusTheme CLDoctor Home Two HTML. Home Two places doctor search and a portrait ahead of listings, specialty categories and discovery sections. The revised Django homepage uses this order with the Best Doctor logo, Bengali copy, local directory data and its registration banner. The hero uses an illustrative Unsplash stock photograph (photo-1559839734-2b71ea197ec2). Profile cards continue to use directory photographs.
+
+The core frontend review covers the shared header and footer, homepage, search, advanced filters and reusable listing cards. On 1 December the PostgreSQL-backed Django suite passed all 22 tests and Django system checks passed. A separate Chrome pass visited the homepage, doctor list, a doctor profile, hospitals, specialties, registration, services, blog, FAQ, contact and sign-in at 1440, 768 and 390 pixels. Checks covered page headings, horizontal overflow, loaded images, grid/list switching, mobile navigation and combined search submission. Screenshots are in preview-1440.png and preview-390.png.
+
+The public preview uses six development listings. The wider project has implementation for directory, accounts, care, publishing, billing, operations, APIs and imports. This pass does not establish full production parity. Staff and doctor dashboards still need role-specific visual acceptance, and the migration review, payment and production configuration work listed above remains open. Await owner feedback on the frontend before starting the next phase.
+
+## Screenshot reference revision · 1 December 2026
+
+Updated the shared palette to violet and deep purple using the owner's attached Home Two screenshot. The hero now keeps its doctor portrait on mobile, with search navigation and a purple search panel. Listing cards use circular portraits and pale violet action strips. Added the doctor-team introduction section and responsive two-column discovery tiles. Best Doctor branding and database-backed directory content remain in use.
+
+The hero and introduction images were downloaded from the supplied RadiusTheme demo for this local visual review. Confirm asset licensing before production publication. Demo partner endorsements, testimonials and invented statistics were not added. This is a reference-based adaptation with Bengali content, rather than a pixel-identical reproduction.
+
+Browser verification passed 11 public routes at 1440, 768 and 390 pixels, including image loading, horizontal overflow, menu operation, list mode and search submission. Updated screenshots are preview-1440.png and preview-390.png. Owner design approval remains pending.
+
+## Nine-phase review checkpoint
+
+See UI_UX_REPORT.md for the 1 December review. Added About, inline FAQs, hospital call links, responsive hero flow and compressed hero images. Public browser coverage expanded to 16 routes per viewport. Nine patient/doctor/staff pages were rendered through authenticated Django clients and inspected at three widths using temporary snapshots. Temporary database changes were rolled back.

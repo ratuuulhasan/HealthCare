@@ -85,3 +85,18 @@ const columns = document.querySelector('#column-count');
 if (columns) columns.addEventListener('change', () => {
   document.querySelector('#cards').style.setProperty('--columns', columns.value);
 });
+
+// Mark the current section and support keyboard dismissal of mobile navigation.
+document.querySelectorAll('#main-menu a').forEach(link => {
+  if (location.pathname === link.pathname ||
+      (link.pathname !== '/' && location.pathname.startsWith(link.pathname))) {
+    link.setAttribute('aria-current', 'page');
+  }
+});
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && document.querySelector('#main-menu').classList.contains('open')) {
+    document.querySelector('#main-menu').classList.remove('open');
+    menu.setAttribute('aria-expanded', 'false');
+    menu.focus();
+  }
+});

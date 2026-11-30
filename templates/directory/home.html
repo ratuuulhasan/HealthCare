@@ -1,11 +1,42 @@
-{% extends "base.html" %}{% block body %}<section class="hero wrap"><h1><span>বাংলাদেশের বৃহত্তম<br>অনলাইন</span> ডাক্তার ডিরেক্টরি</h1><p>{{ site_settings.hero_description|default:"আপনি একজন অভিজ্ঞ ও বিশ্বাসযোগ্য চিকিৎসক খুঁজছেন? আপনার প্রয়োজন অনুযায়ী বিশেষজ্ঞ ডাক্তার খুঁজুন এলাকা, হাসপাতাল ও স্পেশালিটির ভিত্তিতে।" }}</p></section>
-<div class="wrap"><form class="panel search" method="get" action="#results"><div class="searchline"><input aria-label="Search doctor or condition" type="search" name="q" value="{{ request.GET.q }}" placeholder="Search doctor or condition…"><button aria-label="Search">⌕</button></div>
-<div class="tags">{% for label,count in tags %}<a href="?q={{ label|urlencode }}#results">{{ label }} ({{ count }})</a>{% endfor %}</div>
-<div class="filters">{% include "directory/select.html" with name="specialty" label="Specialty" rows=specialties %}{% include "directory/select.html" with name="division" label="Division" rows=divisions %}{% include "directory/select.html" with name="district" label="District" rows=districts %}{% include "directory/select.html" with name="upazila" label="Thana / Upazila" rows=upazilas %}{% include "directory/select.html" with name="hospital" label="Hospital / Diagnostic Center" rows=hospitals %}{% include "directory/select.html" with name="designation" label="Designation" values=designations %}{% include "directory/select.html" with name="gender" label="Gender" values=genders %}{% include "directory/select.html" with name="consultation" label="Consultation" values=types %}
-<label>Minimum fee<input type="number" min="0" name="min_fee" value="{{ request.GET.min_fee }}"></label><label>Maximum fee<input type="number" min="0" name="max_fee" value="{{ request.GET.max_fee }}"></label><label>Years of experience<input type="number" min="0" name="experience" value="{{ request.GET.experience }}"></label>
-<label>Availability<select name="availability"><option value="">Any</option><option value="open">Open now</option></select></label><label>Order<select name="order"><option value="">Most relevant</option><option value="name">Alphabetical</option><option value="experience">Experience</option><option value="fee">Fee</option></select></label><label class="check"><input type="checkbox" name="verified" value="1" {% if request.GET.verified %}checked{% endif %}> Verified doctors</label></div>
-<button>Apply</button> <a href="{{ request.path }}#results">Reset</a></form>
-<section id="results" class="section"><div class="line"><h2>Doctors <small>({{ page.paginator.count }} found)</small></h2><label class="column-picker"><span class="visually-hidden">Results per row</span><select id="column-count"><option value="2">2 columns</option><option value="3" selected>3 columns</option><option value="4">4 columns</option></select></label><button type="button" id="view-mode" aria-pressed="false">List view</button></div><div class="cards" id="cards">{% for d in page %}{% include "directory/card.html" %}{% empty %}<p>No matching doctors. <a href="/doctors/#results">Reset filters</a></p>{% endfor %}</div>{% include "pagination.html" %}</section></div>
-<section class="band"><div class="wrap"><h2>সকল বিশেষজ্ঞ ডাক্তার সমূহ</h2><h3>Browse by Specialty</h3><div class="tiles">{% for s in specialties %}<a href="/specialties/{{ s.slug }}/">{{ s }} <small>{{ s.total }} doctors</small></a>{% endfor %}</div></div></section>
-<section class="wrap section"><h2>Browse by Hospital / Diagnostic Center</h2><div class="tiles">{% for h in hospitals %}<a href="/hospitals/{{ h.slug }}/">{{ h }} <small>{{ h.total }} doctors</small></a>{% endfor %}</div></section>
-<div class="wrap section"><h2><a href="/services/">চিকিৎসা সেবা</a></h2>{% for a in services %}<a href="/services/{{ a.slug }}/">{{ a }}</a>{% endfor %}<h2><a href="/blog/">স্বাস্থ্য ব্লগ</a></h2>{% for a in posts %}<a href="/blog/{{ a.slug }}/">{{ a }}</a>{% endfor %}</div>{% endblock %}
+{% extends "base.html" %}{% load static %}
+{% block title %}{% if request.path == '/' %}Best Doctor · বাংলাদেশের ডাক্তার ডিরেক্টরি{% else %}ডাক্তার খুঁজুন · Best Doctor{% endif %}{% endblock %}
+{% block body %}
+<section class="finder"><div class="wrap finder-inner">
+  <div class="finder-copy"><h1>আপনার কাছাকাছি<br><em>বিশেষজ্ঞ ডাক্তার</em> খুঁজুন</h1>
+  <p>{{ site_settings.hero_description|default:"আপনার এলাকা, হাসপাতাল ও বিশেষজ্ঞতা অনুযায়ী চিকিৎসক খুঁজে নিন। দেখুন চেম্বারের ঠিকানা ও রোগী দেখার সময়।" }}</p>
+  <div class="search-tabs"><a class="active" href="/doctors/#results">সব</a><a href="/doctors/#results">ডাক্তার</a><a href="/hospitals/">হাসপাতাল</a></div><form class="finder-form" id="doctor-search" method="get" action="/doctors/#results">
+    <label><i class="bi bi-search"></i> ডাক্তার বা রোগের নাম<input type="search" name="q" value="{{ request.GET.q }}" placeholder="নাম বা উপসর্গ লিখুন"></label>
+    {% include "directory/select.html" with name="specialty" label="বিশেষজ্ঞতা" rows=specialties %}
+    <button>খুঁজুন <i class="bi bi-arrow-right"></i></button>
+  </form>
+  {% if tags %}<div class="popular">জনপ্রিয় অনুসন্ধান {% for label,count in tags|slice:":3" %}<a href="/doctors/?q={{ label|urlencode }}#results">{{ label }}</a>{% endfor %}</div>{% endif %}
+  </div>
+
+</div></section>
+<section id="results" class="wrap section"><div class="line result-heading"><div><h2>ডাক্তার তালিকা</h2><small>{{ page.paginator.count }} জন চিকিৎসক পাওয়া গেছে</small></div>
+<label class="column-picker"><span class="visually-hidden">Results per row</span><select id="column-count"><option value="2">২ কলাম</option><option value="3" selected>৩ কলাম</option><option value="4">৪ কলাম</option></select></label>
+<button type="button" id="view-mode" aria-pressed="false">List view</button></div>
+<details class="filter-panel"{% if request.GET %} open{% endif %}><summary><i class="bi bi-sliders"></i> বিস্তারিত ফিল্টার</summary>
+<div class="filters">
+{% include "directory/select.html" with name="division" label="বিভাগ" rows=divisions owner="doctor-search" %}
+{% include "directory/select.html" with name="district" label="জেলা" rows=districts owner="doctor-search" %}
+{% include "directory/select.html" with name="upazila" label="থানা / উপজেলা" rows=upazilas owner="doctor-search" %}
+{% include "directory/select.html" with name="hospital" label="হাসপাতাল" rows=hospitals owner="doctor-search" %}
+{% include "directory/select.html" with name="designation" label="পদবি" values=designations owner="doctor-search" %}
+{% include "directory/select.html" with name="gender" label="লিঙ্গ" values=genders owner="doctor-search" %}
+{% include "directory/select.html" with name="consultation" label="পরামর্শের ধরন" values=types owner="doctor-search" %}
+<label>সর্বনিম্ন ফি<input form="doctor-search" type="number" min="0" name="min_fee" value="{{ request.GET.min_fee }}"></label>
+<label>সর্বোচ্চ ফি<input form="doctor-search" type="number" min="0" name="max_fee" value="{{ request.GET.max_fee }}"></label>
+<label>অভিজ্ঞতা (বছর)<input form="doctor-search" type="number" min="0" name="experience" value="{{ request.GET.experience }}"></label>
+<label>চেম্বার<select form="doctor-search" name="availability"><option value="">সকল</option><option value="open" {% if request.GET.availability == "open" %}selected{% endif %}>এখন খোলা</option></select></label>
+<label>সাজান<select form="doctor-search" name="order"><option value="">প্রাসঙ্গিকতা</option><option value="name" {% if request.GET.order == "name" %}selected{% endif %}>নাম</option><option value="experience" {% if request.GET.order == "experience" %}selected{% endif %}>অভিজ্ঞতা</option><option value="fee" {% if request.GET.order == "fee" %}selected{% endif %}>ফি</option></select></label>
+<label class="check"><input form="doctor-search" type="checkbox" name="verified" value="1" {% if request.GET.verified %}checked{% endif %}> যাচাইকৃত ডাক্তার</label></div>
+<button form="doctor-search">ফিল্টার প্রয়োগ করুন</button> <a href="/doctors/#results">ফিল্টার মুছুন</a></details>
+<div class="cards" id="cards">{% for d in page %}{% include "directory/card.html" %}{% empty %}<p>কোনো ডাক্তার পাওয়া যায়নি। <a href="/doctors/#results">সব ডাক্তার দেখুন</a></p>{% endfor %}</div>{% include "pagination.html" %}</section>
+{% if request.path == '/' %}
+<section class="directory-band"><div class="wrap section"><div class="line"><h2>বিশেষজ্ঞতা অনুযায়ী খুঁজুন</h2><a href="/specialties/">সব দেখুন →</a></div><div class="tiles">{% for s in specialties|slice:":6" %}<a href="/specialties/{{ s.slug }}/"><i class="bi bi-heart-pulse tile-icon"></i>{{ s }} <small>{{ s.total }} জন ডাক্তার</small></a>{% endfor %}</div></div></section>
+<section class="about-section"><div class="wrap about-grid"><img src="{% static 'images/about-doctors.webp' %}" alt="চিকিৎসক দল" loading="lazy"><div><p>আপনার চিকিৎসার তথ্য এক জায়গায়</p><h2>সহজে খুঁজুন আপনার প্রয়োজনের চিকিৎসক</h2><p>ডাক্তারের পরিচিতি, বিশেষজ্ঞতা ও চেম্বারের সময়সূচি দেখে আপনার সুবিধামতো যোগাযোগ করুন।</p><a class="button" href="/doctors/">ডাক্তার খুঁজুন →</a></div></div></section><section class="wrap section"><div class="line"><h2>হাসপাতাল ও ডায়াগনস্টিক সেন্টার</h2><a href="/hospitals/">সব দেখুন →</a></div><div class="tiles">{% for h in hospitals|slice:":6" %}<a href="/hospitals/{{ h.slug }}/"><i class="bi bi-hospital tile-icon"></i>{{ h }} <small>{{ h.total }} জন ডাক্তার</small></a>{% endfor %}</div></section>
+<a class="wrap banner" href="/doctor-registration/"><img src="{% static 'images/registration-banner.png' %}" alt="ডাক্তার রেজিস্ট্রেশন"></a>
+<div class="wrap section editorial"><section><h2><a href="/services/">চিকিৎসা সেবা →</a></h2>{% for a in services %}<a href="/services/{{ a.slug }}/">{{ a }}</a>{% empty %}<p>প্রকাশিত সেবা এখানে দেখা যাবে।</p>{% endfor %}</section>
+<section><h2><a href="/blog/">স্বাস্থ্য ব্লগ →</a></h2>{% for a in posts %}<a href="/blog/{{ a.slug }}/">{{ a }}</a>{% empty %}<p>প্রকাশিত স্বাস্থ্যবিষয়ক লেখা এখানে দেখা যাবে।</p>{% endfor %}</section></div>{% endif %}
+{% endblock %}
