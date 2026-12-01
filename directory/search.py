@@ -40,6 +40,8 @@ def search(params):
         "location__district__division__name_bn",
         "chambers__name",
         "chambers__address",
+        "chambers__hospital__name",
+        "chambers__hospital__name_bn",
     )
     if term:
         qs = qs.filter(reduce(or_, [Q(**{f + "__icontains": term}) for f in fields]))

@@ -128,6 +128,7 @@ class AppointmentViewSet(mixins.CreateModelMixin, viewsets.ReadOnlyModelViewSet)
             obj = create_booking(patient=self.request.user, data=serializer.validated_data)
         except (IntegrityError, ValidationError) as error:
             raise serializers.ValidationError(error.messages if isinstance(error, ValidationError) else "This slot is already booked.")
+        serializer.instance = obj
         alert(obj.patient, "Your appointment request is pending chamber confirmation.")
 
 
