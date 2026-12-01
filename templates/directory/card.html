@@ -8,6 +8,7 @@
   </div>
   <p class="credentials">{{ d.degrees|truncatechars:130 }}</p>
   {% if d.hospital %}<p><i class="bi bi-hospital"></i> {{ d.hospital }}</p>{% endif %}
+  {% if d.location %}<p><i class="bi bi-geo-alt" aria-hidden="true"></i> {{ d.location }}</p>{% endif %}
   {% if d.score or d.experience %}<p>{% if d.score %}★ {{ d.score|floatformat:1 }} {% endif %}{% if d.experience %}{{ d.experience }} বছরের অভিজ্ঞতা{% endif %}</p>{% endif %}
   <p><i class="bi bi-wallet2"></i> {% if d.min_fee != None %}ফি ৳{{ d.min_fee }}{% else %}ফি জানতে যোগাযোগ করুন{% endif %}</p>
   <div class="doctor-actions"><a href="{{ d.get_absolute_url }}">প্রোফাইল দেখুন →</a>{% if d.chambers.all and d.consultation_types %}<a href="{{ d.get_absolute_url }}#booking"><i class="bi bi-calendar2"></i> অ্যাপয়েন্টমেন্ট</a>{% endif %}</div>

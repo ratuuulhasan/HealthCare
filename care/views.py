@@ -1,3 +1,5 @@
+from django.core.exceptions import ValidationError
+from .booking import create_booking
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
@@ -37,14 +39,10 @@ def book(request, slug):
     doctor = get_object_or_404(Doctor.public(), slug=slug)
     form = BookingForm(request.POST or None, doctor=doctor)
     if form.is_valid():
-        booking = form.save(commit=False)
-        booking.patient = request.user
-        booking.fee = booking.chamber.fee
         try:
-            with transaction.atomic():
-                booking.save()
-        except IntegrityError:
-            form.add_error("start", "Another patient requested this slot.")
+            booking = create_booking(patient=request.user, data=form.cleaned_data)
+        except (IntegrityError, ValidationError) as error:
+            form.add_error("start", error if isinstance(error, ValidationError) else "Another patient requested this slot.")
         else:
             alert(
                 request.user,

@@ -104,12 +104,14 @@ EMAIL_BACKEND = os.getenv(
     (
         "django.core.mail.backends.console.EmailBackend"
         if DEBUG
-        else "django.core.mail.backends.smtp.EmailBackend"
+        else "accounts.mailqueue.DatabaseEmailBackend"
     ),
 )
 EMAIL_HOST = os.getenv("EMAIL_HOST", "localhost")
 EMAIL_PORT = int(os.getenv("EMAIL_PORT", "587"))
 EMAIL_USE_TLS = True
+EMAIL_TIMEOUT = 15
+MAIL_DELIVERY_BACKEND = os.getenv("MAIL_DELIVERY_BACKEND", "django.core.mail.backends.smtp.EmailBackend")
 EMAIL_HOST_USER = os.getenv("EMAIL_HOST_USER", "")
 EMAIL_HOST_PASSWORD = os.getenv("EMAIL_HOST_PASSWORD", "")
 DEFAULT_FROM_EMAIL = os.getenv("DEFAULT_FROM_EMAIL", "webmaster@localhost")
@@ -149,3 +151,12 @@ REST_FRAMEWORK = {
     "DEFAULT_THROTTLE_RATES": {"anon": "120/hour", "user": "600/hour"},
 }
 SPECTACULAR_SETTINGS = {"TITLE": "Best Doctor API", "VERSION": "1.0.0"}
+
+# Enable only after merchant sandbox acceptance. Secrets stay in environment.
+BKASH_ENABLED = os.getenv("BKASH_ENABLED") == "1"
+BKASH_LIVE = os.getenv("BKASH_LIVE") == "1"
+BKASH_APP_KEY = os.getenv("BKASH_APP_KEY", "")
+BKASH_APP_SECRET = os.getenv("BKASH_APP_SECRET", "")
+BKASH_USERNAME = os.getenv("BKASH_USERNAME", "")
+BKASH_PASSWORD = os.getenv("BKASH_PASSWORD", "")
+BKASH_CALLBACK_ORIGIN = os.getenv("BKASH_CALLBACK_ORIGIN", "")

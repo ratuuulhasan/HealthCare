@@ -9,10 +9,12 @@
   </div>
   <div class="panel"><h2>Billing requests</h2>
     {% for record in requests %}<p>{{ record.created|date }} · {{ record.plan }} · {{ record.months }} month(s) · {{ record.get_status_display }}</p>
+    {% if record.bkashcheckout.payment_id %}<p><a href="{% url 'bkash-return' record.bkashcheckout.token %}">Check bKash payment status</a></p>
+    {% elif bkash_enabled and record.status == "pending" and record.plan.code != "basic" %}<form method="post" action="{% url 'bkash-pay' record.pk %}">{% csrf_token %}<button>Pay with bKash</button></form>{% endif %}
     {% empty %}<p>No requests yet.</p>{% endfor %}
   </div>
   <div class="panel"><h2>Change plan or renew</h2>
-    <p>The next term begins after your current granted term. The review team checks paid requests against the merchant receipt.</p>
+    <p>Upgrades begin immediately after verified payment, with remaining days added to the new term. Renewals and downgrades begin after your current granted term.</p>
     <form method="post">{% csrf_token %}{{ form.as_p }}<button>Submit request</button></form>
   </div>
 </section>

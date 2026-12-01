@@ -1,6 +1,4 @@
 from django import forms
-from django.core.exceptions import ValidationError
-from django.utils import timezone
 from directory.forms import phone_validator
 from .models import Appointment, Review
 
@@ -36,21 +34,8 @@ class BookingForm(forms.ModelForm):
         data = super().clean()
         start, chamber = data.get("start"), data.get("chamber")
         if start and chamber:
-            if (
-                start <= timezone.now()
-                or start.minute not in (0, 30)
-                or start.second
-                or start.microsecond
-            ):
-                raise ValidationError("Select a future half-hour slot.")
-            if not chamber.available(start):
-                raise ValidationError("The chamber is closed at this time.")
-            if (
-                Appointment.objects.filter(chamber=chamber, start=start)
-                .exclude(status="cancelled")
-                .exists()
-            ):
-                raise ValidationError("That slot is already booked.")
+            from .booking import validate_slot
+            validate_slot(chamber, start)
         return data
 
 

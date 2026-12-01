@@ -1,6 +1,7 @@
 from django.db import models
 from django.conf import settings
 from django.utils import timezone
+import uuid
 from directory.models import Doctor
 
 
@@ -70,3 +71,13 @@ class PlanRequest(models.Model):
                 name="one_pending_plan_request",
             )
         ]
+
+
+class BkashCheckout(models.Model):
+    request = models.OneToOneField(PlanRequest, on_delete=models.PROTECT)
+    token = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
+    amount = models.DecimalField(max_digits=12, decimal_places=2)
+    payment_id = models.CharField(max_length=120, unique=True, null=True, blank=True)
+    checkout_url = models.URLField(max_length=2000, blank=True)
+    status = models.CharField(max_length=20, default="created")
+    created = models.DateTimeField(auto_now_add=True)

@@ -1,1 +1,50 @@
-{% extends "base.html" %}{% load directory_tags %}{% block title %}{% firstof item kind|title %} · Best Doctor{% endblock %}{% block body %}{% structured_data item %}<section class="wrap section"><h1>{% firstof item kind|title %}</h1>{% if item %}{% if item.cover %}<img class="cover" src="{{ item.cover.url }}" alt="">{% endif %}{% if item.logo %}<img width="120" src="{{ item.logo.url }}" alt="{{ item }}">{% endif %}{% if item.image %}<img class="cover" src="{{ item.image.url }}" alt="">{% endif %}<p>{{ item.description|linebreaksbr }}</p><div class="hospital-meta">{% if item.address %}<p><i class="bi bi-geo-alt"></i> {{ item.address }}</p>{% endif %}{% if item.phone %}<a href="tel:{{ item.phone }}"><i class="bi bi-telephone"></i> {{ item.phone }}</a>{% endif %}</div><p>{{ item.facilities }}</p>{% if item.website %}<a href="{{ item.website }}">Website</a>{% endif %}{% if item.email %} · <a href="mailto:{{ item.email }}">Email</a>{% endif %}{% for specialty in item.departments.all %}<p><a href="/specialties/{{ specialty.slug }}/">{{ specialty }}</a></p>{% endfor %}{% if item.map_url %}<a href="{{ item.map_url }}">View map</a>{% endif %}<div class="cards">{% for d in doctors %}{% include "directory/card.html" %}{% empty %}<p>No published doctors listed here yet.</p>{% endfor %}</div>{% else %}<form class="panel" method="get"><label>Search<input type="search" name="q" value="{{ request.GET.q }}"></label>{% if kind == 'hospitals' %}{% include "directory/select.html" with name="location" label="Location" rows=locations %}{% include "directory/select.html" with name="specialty" label="Specialty" rows=specialties %}{% endif %}<button>Search</button></form><div class="tiles">{% for obj in items %}<a href="/{{ kind }}/{{ obj.slug }}/">{{ obj }}</a>{% empty %}<p>No matching entries.</p>{% endfor %}</div>{% endif %}</section>{% endblock %}
+﻿{% extends "base.html" %}{% load directory_tags %}
+{% block title %}{% if item %}{{ item }}{% elif kind == "hospitals" %}হাসপাতাল ও ডায়াগনস্টিক সেন্টার{% else %}বিশেষজ্ঞতা{% endif %} · Best Doctor{% endblock %}
+{% block body %}
+{% structured_data item %}
+<section class="profile-title"><div class="wrap"><h1>{% if item %}{{ item }}{% elif kind == "hospitals" %}হাসপাতাল ও ডায়াগনস্টিক সেন্টার{% else %}বিশেষজ্ঞতা অনুযায়ী ডাক্তার{% endif %}</h1></div></section>
+<section class="wrap section">
+{% if item %}
+<p><a href="/">হোম</a> / <a href="/{{ kind }}/">{% if kind == "hospitals" %}হাসপাতাল{% else %}বিশেষজ্ঞতা{% endif %}</a> / {{ item }}</p>
+{% if item.cover %}<img class="cover hospital-cover" src="{{ item.cover.url }}" alt="">{% endif %}
+{% if item.image %}<img class="cover" src="{{ item.image.url }}" alt="">{% endif %}
+<div class="hospital-overview">
+<section class="panel">
+{% if item.logo %}<img class="hospital-logo" src="{{ item.logo.url }}" alt="{{ item }}">{% endif %}
+<h2>পরিচিতি</h2>
+{% if item.kind %}<p>{{ item.kind }}</p>{% endif %}
+{% if item.verified %}<p class="verification-label"><i class="bi bi-patch-check-fill" aria-hidden="true"></i> যাচাইকৃত হাসপাতাল</p>{% endif %}
+{% if item.description %}{{ item.description|linebreaks }}{% else %}<p>বিস্তারিত পরিচিতি এখনও যুক্ত হয়নি।</p>{% endif %}
+{% if item.facilities %}<h3>সুযোগ-সুবিধা</h3>{{ item.facilities|linebreaks }}{% endif %}
+{% if kind == "hospitals" %}{% with departments=item.departments.all %}{% if departments %}<h3>বিভাগসমূহ</h3><div class="department-links">{% for specialty in departments %}<a href="/specialties/{{ specialty.slug }}/">{{ specialty }}</a>{% endfor %}</div>{% endif %}{% endwith %}{% endif %}
+</section>
+{% if kind == "hospitals" %}<aside class="panel hospital-contact"><h2>ঠিকানা ও যোগাযোগ</h2>
+{% if item.address %}<p><i class="bi bi-geo-alt" aria-hidden="true"></i> {{ item.address }}</p>{% endif %}
+{% if item.location %}<p>{{ item.location }}</p>{% endif %}
+{% if item.phone %}<a href="tel:{{ item.phone }}"><i class="bi bi-telephone" aria-hidden="true"></i> {{ item.phone }}</a>{% endif %}
+{% if item.email %}<a href="mailto:{{ item.email }}">{{ item.email }}</a>{% endif %}
+{% if item.website %}<a href="{{ item.website }}">হাসপাতালের ওয়েবসাইট →</a>{% endif %}
+{% if item.map_url %}<a class="button" href="{{ item.map_url }}">ম্যাপে দেখুন</a>{% endif %}
+{% if not item.address and not item.phone and not item.email and not item.website and not item.map_url and not item.location %}<p>যোগাযোগের তথ্য এখনও যুক্ত হয়নি।</p>{% endif %}
+<a href="#associated-doctors">ডাক্তারদের তালিকা দেখুন ↓</a>
+</aside>{% endif %}
+</div>
+<div class="line" id="associated-doctors"><h2>সংশ্লিষ্ট ডাক্তার</h2><span>{{ page.paginator.count }} জন</span></div>
+<div class="cards">{% for d in doctors %}{% include "directory/card.html" %}{% empty %}<div class="empty-content"><p>এখানে এখনও কোনো অনুমোদিত ডাক্তার যুক্ত নেই।</p><a href="/doctors/">ডাক্তার ডিরেক্টরি দেখুন →</a></div>{% endfor %}</div>
+{% else %}
+<form class="panel hospital-filters" method="get">
+<label>নাম দিয়ে খুঁজুন<input type="search" name="q" value="{{ request.GET.q }}" placeholder="{% if kind == 'hospitals' %}হাসপাতাল বা ডায়াগনস্টিক সেন্টার{% else %}বিশেষজ্ঞতার নাম{% endif %}"></label>
+{% if kind == "hospitals" %}{% include "directory/select.html" with name="location" label="এলাকা" rows=locations %}{% include "directory/select.html" with name="specialty" label="বিশেষজ্ঞতা" rows=specialties %}{% endif %}
+<button>খুঁজুন</button><a href="/{{ kind }}/">ফিল্টার মুছুন</a>
+</form>
+<p role="status">{{ page.paginator.count }}টি ফলাফল পাওয়া গেছে</p>
+<div class="tiles hospital-list">{% for obj in items %}
+<a href="/{{ kind }}/{{ obj.slug }}/">{% if obj.logo %}<img class="hospital-logo" src="{{ obj.logo.url }}" alt="" loading="lazy">{% else %}<i class="bi {% if kind == 'hospitals' %}bi-hospital{% else %}bi-heart-pulse{% endif %} tile-icon" aria-hidden="true"></i>{% endif %}
+<h2>{{ obj }}</h2>{% if obj.location %}<small>{{ obj.location }}</small>{% endif %}{% if obj.address %}<small>{{ obj.address|truncatechars:110 }}</small>{% endif %}
+{% if kind == "hospitals" %}<small>{{ obj.total }} জন ডাক্তার{% if obj.verified %} · যাচাইকৃত{% endif %}</small>{% endif %}
+<span>বিস্তারিত দেখুন →</span></a>
+{% empty %}<div class="empty-content"><p>আপনার অনুসন্ধানে কোনো ফলাফল পাওয়া যায়নি।</p><a href="/{{ kind }}/">সব দেখুন →</a></div>{% endfor %}</div>
+{% endif %}
+{% include "pagination.html" %}
+</section>
+{% endblock %}

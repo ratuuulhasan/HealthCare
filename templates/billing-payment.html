@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}bKash payment · Best Doctor{% endblock %}
+{% block body %}<section class="wrap narrow section panel">
+  <h1>bKash payment</h1>
+  <p>{{ checkout.request.plan }} · BDT {{ checkout.amount }}</p>
+  {% if checkout.status == "settled" %}<p>Your payment is verified and your plan is active or scheduled.</p>
+  {% else %}<p>Confirm your payment below. If payment was interrupted, check its status before paying again.</p>
+  <form method="post">{% csrf_token %}<button>Check payment status</button></form>{% endif %}
+  <p><a href="{% url 'subscription' %}">Return to my subscription</a></p>
+</section>{% endblock %}

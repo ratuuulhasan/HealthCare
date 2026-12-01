@@ -23,12 +23,14 @@ from directory.claims import claim, decide
 from billing.catalog import cart, catalog, checkout
 from django.views.generic import RedirectView, TemplateView
 from billing.views import manage as manage_subscription
+from billing import gateway_views
 
 
 class Pages(Sitemap):
     def items(self):
         return [
             "/",
+            "/about/",
             "/doctors/",
             "/specialties/",
             "/hospitals/",
@@ -54,6 +56,8 @@ class Pages(Sitemap):
 
 
 urlpatterns = [
+    path("billing/bkash/<int:pk>/pay/", gateway_views.pay, name="bkash-pay"),
+    path("billing/bkash/<uuid:token>/return/", gateway_views.payment_return, name="bkash-return"),
     path("about/", TemplateView.as_view(template_name="about.html")),
     path("operations/billing-requests/<int:pk>/", review_request),
     path("accounts/resend/", accounts.resend_activation),
@@ -83,7 +87,7 @@ urlpatterns = [
     path("operations/<slug:resource>/", operations, name="ops-list"),
     path("operations/<slug:resource>/new/", operations, {"new": True}),
     path("operations/<slug:resource>/<int:pk>/", operations),
-    path("dashboard/subscription/", manage_subscription),
+    path("dashboard/subscription/", manage_subscription, name="subscription"),
     path("", directory.home, name="home"),
     path("doctors/", directory.home),
     path("doctor-registration/", directory.apply, name="apply"),

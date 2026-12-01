@@ -17,6 +17,13 @@ class ContactForm(forms.ModelForm):
     class Meta:
         model = Contact
         fields = ["name", "email", "phone", "subject", "message"]
+        labels = {
+            "name": "আপনার নাম",
+            "email": "ইমেইল",
+            "phone": "ফোন নম্বর",
+            "subject": "বিষয়",
+            "message": "বার্তা",
+        }
 
     def clean_company_url(self):
         if self.cleaned_data.get("company_url"):
@@ -32,10 +39,10 @@ def contact(request):
             f"Review contact message #{obj.pk} in administration.",
             fail_silently=True,
         )
-        messages.success(request, "Your message has been received.")
+        messages.success(request, "আপনার বার্তা গ্রহণ করা হয়েছে।")
         return redirect("contact")
     return render(
-        request, "form.html", {"form": form, "heading": "যোগাযোগ · Contact us"}
+        request, "publishing/contact.html", {"form": form}
     )
 
 

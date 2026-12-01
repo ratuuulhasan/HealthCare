@@ -482,3 +482,23 @@ class PlatformTests(TestCase):
         self.client.post("/checkout/")
         self.assertEqual(PlanRequest.objects.get().plan.code, "standard")
         self.assertContains(self.client.get("/cart/"), "empty")
+
+    def test_hospital_counts_include_chambers_without_duplicates(self):
+        from directory.views import hospital_directory
+        other = Hospital.objects.create(name="Other hospital", slug="other-hospital")
+        for hospital in (self.hospital, other, other):
+            Chamber.objects.create(doctor=self.doctor, hospital=hospital, name="Extra", address="Dhaka")
+        Chamber.objects.create(doctor=self.pending, hospital=other, name="Pending", address="Dhaka")
+        self.assertEqual(hospital_directory().get(pk=self.hospital.pk).total, 1)
+        self.assertEqual(hospital_directory().get(pk=other.pk).total, 1)
+        response = self.client.get("/hospitals/other-hospital/")
+        self.assertEqual(response.context["page"].paginator.count, 1)
+        self.assertEqual(list(response.context["doctors"]), [self.doctor])
+
+    def test_hospital_pagination_retains_filters(self):
+        for index in range(13):
+            Hospital.objects.create(name=f"Clinic {index}", slug=f"clinic-{index}")
+        response = self.client.get("/hospitals/", {"q": "Clinic", "page": "2"})
+        self.assertEqual(response.context["page"].paginator.count, 13)
+        self.assertEqual(len(response.context["items"]), 1)
+        self.assertContains(response, "q=Clinic")

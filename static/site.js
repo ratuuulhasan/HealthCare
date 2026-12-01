@@ -9,7 +9,7 @@ document.querySelectorAll('form[method=get] select').forEach(el => {
 const toggle = document.querySelector('#view-mode');
 if (toggle) toggle.addEventListener('click', () => {
   const list = document.querySelector('#cards').classList.toggle('list');
-  toggle.textContent = list ? 'Grid view' : 'List view';
+  toggle.textContent = list ? 'কার্ড দেখুন' : 'তালিকা দেখুন';
   toggle.setAttribute('aria-pressed', list);
 });
 for (const [parent, child] of [['division', 'district'], ['district', 'upazila']]) {
@@ -21,9 +21,16 @@ for (const [parent, child] of [['division', 'district'], ['district', 'upazila']
     target.replaceChildren(new Option('Select ' + child, ''));
     target.dispatchEvent(new Event('change'));
     if (!value) return;
-    const response = await fetch('/locations/options/?' + parent + '=' + encodeURIComponent(value));
-    if (!response.ok || source.value !== value) return;
-    for (const item of await response.json()) target.add(new Option(item.name_bn || item.name, item.id));
+    try {
+      const response = await fetch('/locations/options/?' + parent + '=' + encodeURIComponent(value));
+      if (!response.ok) throw new Error('Location request failed');
+      const items = await response.json();
+      if (source.value !== value) return;
+      for (const item of items) target.add(new Option(item.name_bn || item.name, item.id));
+    } catch {
+      if (source.value !== value) return;
+      target.replaceChildren(new Option('লোড হয়নি — আগের নির্বাচন আবার বেছে নিন', ''));
+    }
   });
 }
 // Enhance the server-validated date/time control with the chamber's free slots.
@@ -120,3 +127,21 @@ if (searchLinks.length) {
     document.getElementById(link.dataset.searchPanel).querySelector('input, select').focus();
   }));
 }
+
+// Keep password visibility optional and keyboard accessible.
+document.querySelectorAll('input[type="password"]').forEach(field => {
+  const control = document.createElement('button');
+  control.type = 'button';
+  control.className = 'password-toggle';
+  control.textContent = 'পাসওয়ার্ড দেখুন';
+  control.setAttribute('aria-pressed', 'false');
+  if (field.id) control.setAttribute('aria-controls', field.id);
+  control.addEventListener('click', () => {
+    const visible = field.type === 'password';
+    field.type = visible ? 'text' : 'password';
+    control.textContent = visible ? 'পাসওয়ার্ড লুকান' : 'পাসওয়ার্ড দেখুন';
+    control.setAttribute('aria-pressed', String(visible));
+  });
+  field.after(control);
+});
+document.querySelector('.form-error-summary')?.focus();

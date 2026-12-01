@@ -4,6 +4,8 @@ from rest_framework.routers import DefaultRouter
 
 from accounts.models import User
 from billing.models import Subscription
+from django.core.exceptions import ValidationError
+from care.booking import create_booking
 from care.forms import BookingForm
 from care.models import Appointment, Review
 from care.views import alert
@@ -123,13 +125,9 @@ class AppointmentViewSet(mixins.CreateModelMixin, viewsets.ReadOnlyModelViewSet)
 
     def perform_create(self, serializer):
         try:
-            with transaction.atomic():
-                obj = serializer.save(
-                    patient=self.request.user,
-                    fee=serializer.validated_data["chamber"].fee,
-                )
-        except IntegrityError:
-            raise serializers.ValidationError("This slot is already booked.")
+            obj = create_booking(patient=self.request.user, data=serializer.validated_data)
+        except (IntegrityError, ValidationError) as error:
+            raise serializers.ValidationError(error.messages if isinstance(error, ValidationError) else "This slot is already booked.")
         alert(obj.patient, "Your appointment request is pending chamber confirmation.")
 
 

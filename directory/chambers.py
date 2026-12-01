@@ -4,6 +4,9 @@ from django.db import transaction
 from django.forms import inlineformset_factory
 from django.shortcuts import get_object_or_404, render, redirect
 from billing.models import Subscription
+from care.booking import covers_slot
+from care.models import Appointment
+from django.utils import timezone
 from .models import Chamber, Closure, Doctor, Schedule
 from .forms import DAYS
 
@@ -61,10 +64,19 @@ def chambers(request, pk=None):
         if not pk and limit is not None and doctor.chambers.count() >= limit:
             form.add_error(None, "Your plan's chamber limit has been reached.")
         else:
-            form.save()
-            schedules.save()
-            closures.save()
-            return redirect("chambers")
+            with transaction.atomic():
+                form.save()
+                schedules.save()
+                closures.save()
+                updated = Chamber.objects.prefetch_related("schedules", "closures").get(pk=form.instance.pk)
+                conflict = any(not covers_slot(updated, start) for start in
+                    Appointment.objects.filter(chamber=updated, start__gte=timezone.now(),
+                        status__in=["pending", "confirmed"]).values_list("start", flat=True))
+                if conflict:
+                    transaction.set_rollback(True)
+                    form.add_error(None, "This schedule would close an existing appointment. Reschedule or cancel the appointment first.")
+                else:
+                    return redirect("chambers")
     return render(
         request,
         "directory/chambers.html",

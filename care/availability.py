@@ -6,6 +6,7 @@ from django.utils import timezone
 
 from directory.models import Chamber
 from .models import Appointment
+from .booking import covers_slot
 
 
 def slots(request, pk):
@@ -24,14 +25,14 @@ def slots(request, pk):
     start = timezone.make_aware(datetime.combine(day, time.min))
     end = start + timedelta(days=1)
     reserved = set(
-        Appointment.objects.filter(chamber=chamber, start__gte=start, start__lt=end)
+        Appointment.objects.filter(chamber__doctor_id=chamber.doctor_id, start__gt=start - timedelta(minutes=30), start__lt=end)
         .exclude(status="cancelled")
         .values_list("start", flat=True)
     )
     result = []
     now = timezone.now()
     while start < end:
-        if start > now and start not in reserved and chamber.available(start):
+        if start > now and not any(abs(start - booked) < timedelta(minutes=30) for booked in reserved) and covers_slot(chamber, start):
             result.append(start.strftime("%H:%M"))
         start += timedelta(minutes=30)
     return JsonResponse({"slots": result})

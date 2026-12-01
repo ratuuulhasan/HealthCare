@@ -54,12 +54,22 @@ def reconcile(request_id, actor, data):
             .order_by("-expires")
             .first()
         )
-        start = last.expires if last else now
+        current = Subscription.active().filter(doctor=doctor).select_related("plan").order_by("-starts").first()
+        ranks = {"basic": 0, "standard": 1, "pro": 2}
+        upgrade = ranks.get(plan.code, 0) > ranks.get(current.plan.code if current else "basic", 0)
+        # Preserve paid remaining time; the upgraded entitlement starts now and
+        # adds the purchased duration after the existing paid-through date.
+        start = now if upgrade else (last.expires if last else now)
+        expiry_base = last.expires if upgrade and last else start
+        if upgrade:
+            Subscription.objects.filter(doctor=doctor, expires__gt=now).update(expires=models.F("starts"))
+            if current:
+                Subscription.objects.filter(pk=current.pk).update(expires=now)
         subscription = Subscription.objects.create(
             doctor=doctor,
             plan=plan,
             starts=start,
-            expires=add_months(start, request.months),
+            expires=add_months(expiry_base, request.months),
         )
         if paid:
             try:

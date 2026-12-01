@@ -8,6 +8,7 @@ from django.contrib.auth.decorators import permission_required
 from django.core.exceptions import PermissionDenied, ValidationError
 from .forms import ReconciliationForm
 from .reconciliation import reconcile
+from .bkash import configured
 
 
 @permission_required(
@@ -53,9 +54,10 @@ def manage(request):
         request,
         "subscription.html",
         {
+            "bkash_enabled": configured(),
             "form": form,
             "requests": PlanRequest.objects.filter(doctor=doctor)
-            .select_related("plan")
+            .select_related("plan", "bkashcheckout")
             .order_by("-created"),
             "terms": Subscription.objects.filter(doctor=doctor)
             .select_related("plan")

@@ -1,1 +1,11 @@
-{% extends "base.html" %}{% block title %}{{ heading }} · Best Doctor{% endblock %}{% block body %}<div class="wrap narrow section"><section class="panel"><h1>{{ heading }}</h1><form method="post" enctype="multipart/form-data">{% csrf_token %}{{ form.as_p }}<button>Submit</button></form>{% block extra %}{% endblock %}</section></div>{% endblock %}
+{% extends "base.html" %}{% block title %}{{ heading }} · Best Doctor{% endblock %}
+{% block body %}
+<div class="wrap narrow section"><section class="panel">
+<h1>{{ heading }}</h1>
+{% if request.path == "/accounts/signup/" %}<p>নিবন্ধনের পরে ইমেইলে পাঠানো লিংক দিয়ে অ্যাকাউন্ট চালু করুন।</p>{% endif %}
+{% if "/book/" in request.path %}<p>সময়সূচি বাংলাদেশের স্থানীয় সময় অনুযায়ী। অনুরোধটি চেম্বার গ্রহণ করলে অ্যাপয়েন্টমেন্ট নিশ্চিত হবে।</p>{% endif %}
+<form method="post" enctype="multipart/form-data">{% csrf_token %}{% include "includes/form-errors.html" %}{% include "includes/form-fields.html" %}<button>{% if "/book/" in request.path %}অ্যাপয়েন্টমেন্টের অনুরোধ পাঠান{% else %}জমা দিন{% endif %}</button></form>
+{% if request.path == "/accounts/signup/" %}<p class="account-links"><a href="/accounts/login/">অ্যাকাউন্ট আছে? লগইন করুন</a></p>{% endif %}
+{% block extra %}{% endblock %}
+</section></div>
+{% endblock %}

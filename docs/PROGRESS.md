@@ -61,3 +61,41 @@ Consolidated static/site.css into one design-token palette and component groups.
 ## Phase 03 complete
 
 Header and homepage refined, with separate functional Doctor/Hospital searches, popular terms, service/blog cards and a responsive registration call to action. Three-width browser checks and the 22-test Django suite passed. See PHASE_03_HEADER_HOMEPAGE.md. Phase 04 awaits owner approval.
+
+## Phase 03 resumed verification
+
+Confirmed saved changes and previous test results. Restarted the stopped local preview and passed additional 1024px/320px browser checks. Reviewed the 320px screenshot. Phase 03 is complete; Phase 04 has not started.
+
+## Phase 04 complete
+
+Refined doctor directory search, results feedback, location cards and profile section navigation with Bengali headings and actions. Three-width browser checks and all 22 Django tests passed. See PHASE_04_DOCTOR_UI.md. Phase 05 awaits owner approval.
+
+## Phase 05 complete
+
+Hospital listing/detail UI, filtering, pagination and affiliation-based distinct doctor counts implemented. Added two regression tests; all 24 tests passed. Three-width browser review passed. See PHASE_05_HOSPITAL_UI.md. Phase 06 awaits approval.
+
+## Phase 06 UI complete
+
+Login layout, password visibility, reusable form errors/fields and booking/status guidance implemented. Full 24-test run passed before the final duplicate-error correction; three targeted tests and the browser suite passed after correction. Live invalid-login/password controls were tested. Full live-browser email/booking acceptance remains open. See PHASE_06_ACCOUNTS_BOOKING.md. Phase 07 awaits owner approval.
+
+## Phase 07 complete
+
+Blog/services, About, Contact, FAQ and footer presentation completed. Three-width browser checks including FAQ/contact validation/blog empty states passed. All 24 Django tests passed. See PHASE_07_REMAINING_PAGES.md. Phase 08 awaits owner approval.
+
+## Phase 08 complete
+
+Reduced typography scale and vertical spacing; refined button sizing, wrapping, card actions and intermediate navigation. Six-width Chromium checks passed, followed by a 320px recheck after final alignment correction. See PHASE_08_RESPONSIVE_REVIEW.md for evidence and test boundaries. Phase 09 awaits owner approval.
+
+## Phase 09 complete
+
+Final local review passed 24 repository tests plus one temporary live-browser workflow test, 51 internal destination checks, schema/dependency/migration checks and a three-width browser smoke pass. About was added to sitemap and location dropdown failure handling fixed. Production-mode check retains one HSTS-preload warning. See PHASE_09_FINAL_REVIEW.md for launch backlog and precise evidence boundaries. No production deployment performed.
+
+## Phase 10 local implementation and verification
+
+Completed shared full-duration booking validation with doctor-level locking, cross-chamber conflict prevention, protection against schedule edits invalidating booked visits, moderated additional-specialty editing and immediate upgrades carrying remaining terms. Added disabled-by-default bKash Checkout URL integration, owner-only verification, receipt validation, idempotent settlement, read-only tracking and a database migration. Owner selected bKash and immediate upgrades with remaining days carried forward.
+
+36 repository tests passed, including concurrent bookings; the temporary live-browser booking/confirmation/cancellation flow also passed. Django and migration checks are clean. See PHASE_10_FEATURE_COMPLETION.md. Merchant sandbox credentials/API-contract acceptance, SMTP, final content/data and deployment work remain outstanding. Phase 10's local delivery is verified; payment acceptance and whole-site production readiness are not complete. No next phase or deployment has started.
+
+## Phase 11 local implementation complete
+
+Added durable transactional email queue, bounded retries, metadata-only admin, token/payload cleanup, delivery command and read-only launch configuration audit. Updated deployment instructions. All 42 tests passed using in-memory email; migration applied locally. Development readiness audit correctly lists missing production settings. See PHASE_11_EMAIL_LAUNCH_READINESS.md. Real SMTP, bKash merchant acceptance and hosting remain external dependencies. Owner authorized periodic GitHub milestone pushes; no production deployment was requested or performed.

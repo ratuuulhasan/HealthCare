@@ -1,0 +1,11 @@
+﻿{% extends "base.html" %}
+{% block title %}যোগাযোগ · Best Doctor{% endblock %}
+{% block body %}
+<section class="profile-title"><div class="wrap"><h1>যোগাযোগ করুন</h1></div></section>
+<div class="wrap section contact-layout">
+<aside><h2>কীভাবে সাহায্য করতে পারি?</h2><p>ডিরেক্টরির তথ্য সংশোধন, প্রোফাইল বা ওয়েবসাইট ব্যবহারের বিষয়ে লিখুন।</p>
+<div class="panel"><h3>ডাক্তারের অ্যাপয়েন্টমেন্ট</h3><p>সংশ্লিষ্ট প্রোফাইল থেকে চেম্বারের সময় ও যোগাযোগের তথ্য দেখুন।</p><a href="/doctors/">ডাক্তার খুঁজুন →</a></div>
+<div class="panel"><h3>সাধারণ প্রশ্ন</h3><p>নিবন্ধন, প্রোফাইল ও অ্যাপয়েন্টমেন্টের বিষয়ে জানতে FAQ পড়ুন।</p><a href="/faq/">প্রশ্ন ও উত্তর →</a></div></aside>
+<section class="panel"><h2>আপনার বার্তা</h2><form method="post">{% csrf_token %}{% include "includes/form-errors.html" %}{% include "includes/form-fields.html" %}<button>বার্তা পাঠান</button></form></section>
+</div>
+{% endblock %}

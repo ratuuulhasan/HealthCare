@@ -1,1 +1,33 @@
-{% extends "base.html" %}{% block title %}{% firstof item kind|title %} · Best Doctor{% endblock %}{% block description %}{{ item.description|default:"স্বাস্থ্য তথ্য ও চিকিৎসা সেবা" }}{% endblock %}{% block body %}<section class="wrap section"><h1>{% firstof item kind|title %}</h1>{% if item %}{% if item.image %}<img class="cover" src="{{ item.image.url }}" alt="">{% endif %}<p>{{ item.author.get_full_name }} {{ item.category|default:"" }}</p>{{ item.body|linebreaks }}{% if item.specialty_id %}<p><a href="/specialties/{{ item.specialty.slug }}/">{{ item.specialty }}</a></p>{% endif %}{% if doctors %}<h2>Related doctors</h2><div class="cards">{% for d in doctors %}{% include "directory/card.html" %}{% endfor %}</div>{% endif %}{% for a in related %}<a href="/{{ kind }}/{{ a.slug }}/">{{ a }}</a>{% endfor %}{% else %}<form method="get" class="searchline"><input name="q" aria-label="Search" value="{{ request.GET.q }}"><button>Search</button></form>{% if kind == "faq" %}<div class="faq-list">{% for a in page %}<details><summary>{{ a }}</summary>{{ a.body|linebreaks }}</details>{% empty %}<p>এখনও কোনো প্রশ্ন প্রকাশিত হয়নি।</p>{% endfor %}</div>{% else %}<div class="tiles">{% for a in page %}<a href="/{{ kind }}/{{ a.slug }}/">{{ a }}<small>{{ a.description }}</small></a>{% empty %}<p>No published entries match your selection.</p>{% endfor %}</div>{% endif %}{% include "pagination.html" %}{% endif %}</section>{% endblock %}
+﻿{% extends "base.html" %}
+{% block title %}{% if item %}{{ item }}{% elif kind == "blog" %}স্বাস্থ্য ব্লগ{% elif kind == "services" %}চিকিৎসা সেবা{% elif kind == "faq" %}সাধারণ প্রশ্ন{% else %}তথ্য ও নির্দেশনা{% endif %} · Best Doctor{% endblock %}
+{% block description %}{{ item.description|default:"স্বাস্থ্য তথ্য, চিকিৎসা সেবা এবং Best Doctor ব্যবহার সম্পর্কে জানুন।" }}{% endblock %}
+{% block body %}
+<section class="profile-title"><div class="wrap"><h1>{% if item %}{{ item }}{% elif kind == "blog" %}স্বাস্থ্য ব্লগ{% elif kind == "services" %}চিকিৎসা সেবা{% elif kind == "faq" %}সাধারণ প্রশ্ন{% else %}তথ্য ও নির্দেশনা{% endif %}</h1></div></section>
+<section class="wrap section">
+{% if item %}
+<div class="reading-content">
+<p class="breadcrumbs"><a href="/">হোম</a> / <a href="/{{ kind }}/">সব {% if kind == "blog" %}লেখা{% elif kind == "services" %}সেবা{% else %}তথ্য{% endif %}</a></p>
+{% if item.image %}<img class="cover editorial-cover" src="{{ item.image.url }}" alt="">{% endif %}
+<div class="article-meta">{% if item.author %}<span>{{ item.author.get_full_name|default:item.author.username }}</span>{% endif %}{% if item.category %}<span>{{ item.category }}</span>{% endif %}<span>হালনাগাদ {{ item.updated|date:"d M Y" }}</span></div>
+<article class="article-body">{{ item.body|linebreaks }}</article>
+{% if item.specialty_id %}<p><a href="/specialties/{{ item.specialty.slug }}/">{{ item.specialty }} →</a></p>{% endif %}
+</div>
+{% if doctors %}<section class="section"><h2>সংশ্লিষ্ট ডাক্তার</h2><div class="cards">{% for d in doctors %}{% include "directory/card.html" %}{% endfor %}</div></section>{% endif %}
+{% if related %}<section class="section"><h2>আরও পড়ুন</h2><div class="tiles">{% for a in related %}<a href="/{{ kind }}/{{ a.slug }}/">{{ a }}</a>{% endfor %}</div></section>{% endif %}
+{% else %}
+<form method="get" class="searchline content-search"><input type="search" name="q" aria-label="লেখা বা প্রশ্ন খুঁজুন" placeholder="{% if kind == 'faq' %}আপনার প্রশ্ন লিখুন{% else %}শিরোনাম বা বিষয় লিখুন{% endif %}" value="{{ request.GET.q }}"><button>খুঁজুন</button></form>
+{% if request.GET.q %}<p role="status">{{ page.paginator.count }}টি ফলাফল · <a href="/{{ kind }}/">অনুসন্ধান মুছুন</a></p>{% endif %}
+{% if kind == "faq" %}
+<div class="faq-list reading-content">{% for a in page %}<details><summary>{{ a }}</summary>{{ a.body|linebreaks }}</details>{% empty %}<div class="empty-content"><p>{% if request.GET.q %}এই অনুসন্ধানে কোনো প্রশ্ন পাওয়া যায়নি।{% else %}এখনও কোনো প্রশ্ন প্রকাশিত হয়নি।{% endif %}</p><a href="/contact/">আপনার প্রশ্ন জানান →</a></div>{% endfor %}</div>
+<div class="support-callout"><h2>উত্তর খুঁজে পাননি?</h2><a class="button" href="/contact/">আমাদের লিখুন</a></div>
+{% else %}
+<div class="cards editorial-list">{% for a in page %}<article class="panel">
+{% if a.image %}<a href="/{{ kind }}/{{ a.slug }}/"><img class="cover" src="{{ a.image.url }}" alt="" loading="lazy"></a>{% endif %}
+{% if a.category %}<small>{{ a.category }}</small>{% endif %}
+<h2><a href="/{{ kind }}/{{ a.slug }}/">{{ a }}</a></h2><p>{{ a.description|default:a.body|truncatewords:30 }}</p><a href="/{{ kind }}/{{ a.slug }}/">বিস্তারিত পড়ুন →</a>
+</article>{% empty %}<div class="empty-content"><i class="bi bi-journal-medical" aria-hidden="true"></i><p>{% if request.GET.q %}আপনার অনুসন্ধানে কোনো লেখা পাওয়া যায়নি।{% else %}এই বিভাগে এখনও কোনো লেখা প্রকাশিত হয়নি।{% endif %}</p>{% if request.GET.q %}<a href="/{{ kind }}/">সব দেখুন →</a>{% else %}<a href="/contact/">তথ্য জানতে যোগাযোগ করুন →</a>{% endif %}</div>{% endfor %}</div>
+{% endif %}
+{% include "pagination.html" %}
+{% endif %}
+</section>
+{% endblock %}

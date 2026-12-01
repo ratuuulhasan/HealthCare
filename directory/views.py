@@ -3,7 +3,8 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.mail import send_mail
 from django.core.paginator import Paginator
-from django.db.models import Avg, Count, Exists, F, OuterRef, Q
+from django.db.models import Avg, Count, Exists, F, OuterRef, Q, Subquery, Value, IntegerField
+from django.db.models.functions import Coalesce
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 
@@ -25,6 +26,21 @@ from .models import (
 from .search import search
 
 
+def hospital_directory():
+    doctors = (
+        Doctor.public()
+        .filter(Q(hospital_id=OuterRef("pk")) | Q(chambers__hospital_id=OuterRef("pk")))
+        .order_by()
+        .annotate(group=Value(1))
+        .values("group")
+        .annotate(total=Count("pk", distinct=True))
+        .values("total")
+    )
+    return Hospital.objects.select_related("location").annotate(
+        total=Coalesce(Subquery(doctors, output_field=IntegerField()), Value(0))
+    )
+
+
 def home(request):
     qs = search(request.GET)
     public = Q(doctor__status="approved", doctor__active=True)
@@ -35,7 +51,7 @@ def home(request):
         total=Count("doctor", filter=public, distinct=True)
         + Count("additional_doctors", filter=extra, distinct=True)
     )
-    hospitals = Hospital.objects.annotate(total=Count("doctor", filter=public))
+    hospitals = hospital_directory()
     tags = {}
     for values in Doctor.public().values_list("tags", flat=True):
         for tag in {t.strip() for t in values.split(",") if t.strip()}:
@@ -158,12 +174,15 @@ def browse(request, kind, slug=None):
                 Q(specialty=item) | Q(additional_specialties=item)
             ).distinct()
         )
+        page = Paginator(doctors.prefetch_related("chambers"), 9).get_page(
+            request.GET.get("page")
+        )
         return render(
             request,
             "directory/browse.html",
-            {"item": item, "doctors": doctors, "kind": kind},
+            {"item": item, "doctors": page, "page": page, "kind": kind},
         )
-    rows = model.objects.all()
+    rows = hospital_directory() if kind == "hospitals" else model.objects.all()
     if request.GET.get("q"):
         rows = rows.filter(
             Q(name__icontains=request.GET["q"]) | Q(name_bn__icontains=request.GET["q"])
@@ -180,11 +199,13 @@ def browse(request, kind, slug=None):
                     if val.isascii() and val.isdigit() and len(val) < 10
                     else rows.none()
                 )
+    page = Paginator(rows.distinct(), 12).get_page(request.GET.get("page"))
     return render(
         request,
         "directory/browse.html",
         {
-            "items": rows.distinct(),
+            "items": page,
+            "page": page,
             "kind": kind,
             "locations": Upazila.objects.all(),
             "specialties": Specialty.objects.all(),
@@ -206,6 +227,7 @@ class EditForm(forms.ModelForm):
             "name",
             "name_bn",
             "specialty",
+            "additional_specialties",
             "hospital",
             "location",
             "designation",
@@ -251,7 +273,7 @@ def edit(request):
         for field in form.changed_data:
             if field in EditForm.Meta.fields:
                 value = form.cleaned_data[field]
-                changes[field] = getattr(value, "pk", value)
+                changes[field] = list(value.values_list("pk", flat=True)) if field == "additional_specialties" else getattr(value, "pk", value)
         if not changes and not form.cleaned_data["new_photo"]:
             return redirect("dashboard")
         ProfileChange.objects.create(
