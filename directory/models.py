@@ -76,6 +76,7 @@ class Hospital(Named):
 
 
 class Doctor(Named):
+    is_demo = models.BooleanField(default=False, db_index=True)
     owner = models.OneToOneField(
         settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True
     )

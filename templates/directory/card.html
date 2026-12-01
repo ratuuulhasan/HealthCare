@@ -4,6 +4,7 @@
     {% if d.photo %}<img src="{{ d.photo.url }}" alt="" loading="lazy">{% elif d.reference_photo %}<img src="{% static d.reference_photo %}" alt="" loading="lazy">{% else %}<span class="portrait-fallback"><i class="bi bi-person"></i></span>{% endif %}
     <div><strong>{{ d.specialty }}</strong><h3><a href="{{ d.get_absolute_url }}">{{ d }}</a></h3>
     {% if d.verified %}<small><i class="bi bi-patch-check-fill"></i> যাচাইকৃত</small>{% endif %}
+    {% if d.is_demo %}<small class="demo-label">ডেমো প্রোফাইল</small>{% endif %}
     {% if d.paid_featured or d.featured %}<small class="gold">★ Promoted</small>{% endif %}</div>
   </div>
   {% if d.degrees %}<p class="credentials">{{ d.degrees }}</p>{% endif %}

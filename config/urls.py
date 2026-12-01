@@ -25,6 +25,7 @@ from django.views.generic import RedirectView, TemplateView
 from billing.views import manage as manage_subscription
 from billing import gateway_views
 from .health import health
+from directory.profile_tools import profile_qr
 
 
 class Pages(Sitemap):
@@ -57,6 +58,7 @@ class Pages(Sitemap):
 
 
 urlpatterns = [
+    path("doctor/<str:slug>/qr/", profile_qr, name="profile-qr"),
     path("healthz/", health, name="health"),
     path("billing/bkash/<int:pk>/pay/", gateway_views.pay, name="bkash-pay"),
     path("billing/bkash/<uuid:token>/return/", gateway_views.payment_return, name="bkash-return"),

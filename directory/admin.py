@@ -7,8 +7,8 @@ from .moderation import finish_review
 
 @admin.register(models.Doctor)
 class DoctorAdmin(admin.ModelAdmin):
-    list_display = ["name", "name_bn", "specialty", "status", "verified"]
-    list_filter = ["status", "verified", "active", "specialty"]
+    list_display = ["name", "name_bn", "specialty", "status", "verified", "is_demo"]
+    list_filter = ["is_demo", "status", "verified", "active", "specialty"]
     search_fields = ["name", "name_bn", "registration_id"]
     exclude = ["document"]
     readonly_fields = ["verification_file"]
