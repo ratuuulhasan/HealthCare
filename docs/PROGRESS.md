@@ -109,3 +109,7 @@ Owner now requests GitHub push immediately after saved code/document changes. Th
 ## Full review and card correction — 2 December 2026
 
 Reviewed public routes, links, six viewport sizes, interactions and isolated real-browser booking flow. Fixed saved appointment API response, chamber-hospital keyword search, card fee ranges and empty qualification markup. After owner screenshot feedback, compacted doctor cards and made both profile/booking-state positions consistent across every card. Booking requires an approved active profile with consultation types and at least one scheduled chamber. All 50 repository tests passed; final six-width card pass found no action clipping. See FULL_WEBSITE_REVIEW_2026-12-02.md for remaining data, reference-design and production gaps. Changes pushed immediately in checkpoints as requested.
+
+## Launch handoff preparation — 2 December 2026
+
+Owner confirmed hosting/merchant setup is not ready and will provide new authoritative data. Added minimal database health endpoint, guarded Windows production launcher, data intake guide and explicit launch acceptance sequence. All 53 tests passed; production launcher syntax validated. Changes pushed to GitHub. Actual production runtime, SMTP delivery, bKash acceptance and final records remain blocked on external setup/input; no live completion claimed. See LAUNCH_HANDOFF.md and NEW_DATA_GUIDE.md.
