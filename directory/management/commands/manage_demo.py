@@ -28,11 +28,14 @@ class Command(BaseCommand):
                     continue
                 doctor.is_demo = True
                 doctor.consultation_types = doctor.consultation_types or ["In-Clinic Visit"]
-                doctor.save(update_fields=["is_demo", "consultation_types"])
+                if doctor.min_fee is None:
+                    doctor.min_fee = 500
+                doctor.save(update_fields=["is_demo", "consultation_types", "min_fee"])
                 if not doctor.chambers.exists():
-                    chamber = Chamber.objects.create(doctor=doctor, name="ডেমো চেম্বার", address="নমুনা ঠিকানা — বাস্তব চেম্বার নয়", fee=500)
+                    chamber = Chamber.objects.create(doctor=doctor, name="ডেমো চেম্বার", address="নমুনা ঠিকানা — বাস্তব চেম্বার নয়", fee=doctor.min_fee)
                     for day in range(6):
                         Schedule.objects.create(chamber=chamber, weekday=day, opens="16:00", closes="20:00")
+                doctor.chambers.filter(name="ডেমো চেম্বার", address="নমুনা ঠিকানা — বাস্তব চেম্বার নয়").update(fee=doctor.min_fee)
                 count += 1
             self.stdout.write(f"Demo profiles prepared: {count}. Apply: {apply}")
         else:

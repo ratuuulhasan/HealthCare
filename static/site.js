@@ -167,3 +167,40 @@ document.querySelector('[data-profile-share]')?.addEventListener('click', async 
   } else await copyProfileLink();
 });
 document.querySelector('[data-profile-print]')?.addEventListener('click', () => window.print());
+
+const profileTabs = [...document.querySelectorAll('.profile-section-tabs a')];
+if (profileTabs.length) {
+  document.querySelector('.profile-section-tabs').setAttribute('role', 'tablist');
+  function selectProfileTab(hash) {
+    const selected = profileTabs.find(tab => tab.hash === hash);
+    if (!selected) return;
+    profileTabs.forEach((tab, index) => {
+      const active = tab === selected;
+      tab.id = `profile-tab-${index}`;
+      tab.setAttribute('role', 'tab');
+      tab.setAttribute('aria-selected', String(active));
+      tab.setAttribute('aria-controls', tab.hash.slice(1));
+      tab.tabIndex = active ? 0 : -1;
+      const panel = document.getElementById(tab.hash.slice(1));
+      panel.hidden = !active;
+      panel.setAttribute('role', 'tabpanel');
+      panel.setAttribute('aria-labelledby', tab.id);
+    });
+  }
+  profileTabs.forEach((tab, index) => {
+    tab.addEventListener('click', event => {
+      event.preventDefault();
+      selectProfileTab(tab.hash);
+      history.replaceState(null, '', tab.hash);
+    });
+    tab.addEventListener('keydown', event => {
+      if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+      event.preventDefault();
+      const next = event.key === 'Home' ? 0 : event.key === 'End' ? profileTabs.length - 1
+        : (index + (event.key === 'ArrowRight' ? 1 : -1) + profileTabs.length) % profileTabs.length;
+      profileTabs[next].focus(); profileTabs[next].click();
+    });
+  });
+  selectProfileTab(profileTabs.some(tab => tab.hash === location.hash) ? location.hash : '#doctor-chambers');
+  addEventListener('hashchange', () => selectProfileTab(location.hash));
+}

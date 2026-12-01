@@ -387,7 +387,9 @@ input[type=hidden] { display:none; }
 .profile-qr { display:block; width:180px; height:180px; margin:16px auto; border:1px solid var(--color-border); border-radius:8px; }
 .profile-copy { display:flex; margin-top:16px; }
 .profile-copy input { min-width:0; border-radius:8px 0 0 8px; font-size:.75rem; }
-.profile-copy button { border-radius:0 8px 8px 0; }
+.profile-copy button { border-radius:0 8px 8px 0; flex-shrink:0; min-width:62px; padding:8px 12px; white-space:nowrap; }
+.profile-section-tabs a[aria-selected=true] { background:white; color:var(--color-primary); border-radius:7px; }
+@media print { .profile-primary > .panel[role=tabpanel][hidden] { display:block!important; } }
 .profile-share-status { min-height:1.5em; font-size:.8rem; margin-bottom:0; }
 .profile-sidebar h2 { font-size:1.12rem; }
 .profile-sidebar p { font-size:.85rem; }

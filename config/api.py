@@ -68,6 +68,7 @@ DoctorResource = public_resource(
         "min_fee",
         "max_fee",
         "verified",
+        "is_demo",
         "featured",
     ],
     Doctor.public(),
