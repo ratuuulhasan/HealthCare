@@ -6,6 +6,7 @@ from django.utils import timezone
 
 from accounts.models import OutboundEmail
 from billing.bkash import configured
+from directory.models import Doctor
 
 
 class Command(BaseCommand):
@@ -14,6 +15,7 @@ class Command(BaseCommand):
     def handle(self, *args, **options):
         origin = urlsplit(settings.PUBLIC_ORIGIN)
         checks = {
+            "No active demo profiles": not Doctor.objects.filter(is_demo=True, active=True).exists(),
             "Production mode": not settings.DEBUG,
             "Public HTTPS origin": origin.scheme == "https" and bool(origin.hostname),
             "Restricted allowed hosts": bool(settings.ALLOWED_HOSTS) and "*" not in settings.ALLOWED_HOSTS,

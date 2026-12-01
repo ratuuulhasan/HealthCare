@@ -17,7 +17,7 @@ class ClaimForm(forms.ModelForm):
 
 @login_required
 def claim(request, slug):
-    doctor = get_object_or_404(Doctor.public(), slug=slug)
+    doctor = get_object_or_404(Doctor.public(), slug=slug, is_demo=False)
     form = ClaimForm(request.POST or None)
     if form.is_valid():
         OwnershipClaim.objects.get_or_create(
