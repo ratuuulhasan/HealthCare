@@ -1,6 +1,6 @@
 import json
 from django.core.management.base import BaseCommand
-from django.db.models import Count, Q
+from django.db.models import Count
 from django.db.models.functions import Lower, Trim
 from directory.models import Doctor, Hospital, Division, District, Upazila
 from publishing.models import Article

@@ -11,3 +11,5 @@
 9. Confirm billing currency, prices, renewal rules and merchant credentials before enabling paid checkout. Existing plan requests record intent. An external gateway transaction must be verified before granting paid entitlements. Do not migrate demo pricing or screenshot contact details as current operational data.
 10. Retain the original WordPress deployment until a separate cutover and rollback window is approved. Use the pre-cutover database snapshot and DNS/reverse-proxy configuration for rollback.
 
+Local rehearsal commands: `python manage.py backup_site`, then `python manage.py rehearse_restore .backups/<bundle>`. Run `python manage.py audit_content` to identify source-data gaps without exposing personal details. See PHASE_12_BACKUP_STAGING.md for scope and evidence. Keep backups private and off Git; configure encrypted off-machine storage and retention separately. The restore helper only uses a fresh localhost scratch database and never overwrites production.
+

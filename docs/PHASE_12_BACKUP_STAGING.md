@@ -2,7 +2,7 @@
 
 Date: 2026-12-01
 
-Implementation checkpoint: added private local backup bundles, checksum/archive verification, a local-only restore rehearsal and an aggregate content audit. Verification results will be recorded after running the commands and regression suite.
+Local implementation and verification completed: private backup bundles, checksum/archive verification, a local-only restore rehearsal and an aggregate content audit.
 
 `python manage.py backup_site` exports a PostgreSQL snapshot in custom format, per-table counts from that same snapshot, public uploads and private uploads. The manifest is marked complete only after all artifacts succeed. `.backups/` is Git-ignored; backups contain private data and must not be published. Environment files and credentials are not included in the bundle. Filesystem uploads are not transactionally coordinated with PostgreSQL: pause writes/uploads for a final cutover backup.
 
@@ -13,3 +13,33 @@ Requires PostgreSQL client tools on PATH and a local database role allowed to cr
 `python manage.py audit_content` reports aggregate missing-data and possible duplicate counts without printing personal details. Duplicate names are review candidates, not proof of duplicate people. No records are auto-merged, deleted or medically verified.
 
 Off-machine encrypted backup storage, retention, host configuration, actual SMTP/bKash acceptance, content approval and production cutover remain external tasks. No live deployment is part of this phase.
+
+## Verification results
+
+- Full suite: **46 tests passed**. Django system checks reported zero issues.
+- Created a private local bundle using `backup_site`.
+- `rehearse_restore` successfully restored the actual local backup into a fresh scratch database: **41 public tables matched** the source snapshot's row counts. Media/private ZIP integrity and safe archive paths passed. The scratch database was removed afterward; the source database and upload folders were not replaced.
+- Four automated tests cover Unicode/binary upload preservation, unsafe archive path rejection, checksum tampering and restriction to the designated bundle directory.
+- No SMTP or payment requests were made. Backups remain in the Git-ignored `.backups/` directory; no backup artifacts or credentials were pushed.
+
+## Aggregate data findings
+
+| Item | Count |
+| --- | ---: |
+| Public doctors / pending doctors | 6 / 9 |
+| Public doctors without verification flag | 6 |
+| Public doctors missing location | 5 |
+| Public doctors without chambers | 5 |
+| Public doctors without consultation types | 4 |
+| Possible duplicate doctor-name groups | 3 |
+| Hospitals | 26 |
+| Hospitals with neither phone nor email | 26 |
+| Hospitals missing structured location | 26 |
+| Divisions / districts / upazilas | 9 / 22 / 1 |
+| Published blog posts / draft articles | 0 / 16 |
+
+These are development/imported records, not an accepted production dataset. Source review must resolve missing fields and duplicate candidates. Verification flags require actual credential review; this phase did not change them. Existing public visibility remains approved + active pending the owner's publication-policy decision.
+
+## Next external acceptance work
+
+Supply/reconcile authoritative doctor, chamber, hospital and location data; configure merchant sandbox and SMTP privately; choose hosting/domain and backup storage. Then run controlled staging acceptance, including email arrival, bKash payment scenarios, full file restore/serving and operational monitoring before approving production cutover.

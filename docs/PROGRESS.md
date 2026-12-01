@@ -99,3 +99,9 @@ Completed shared full-duration booking validation with doctor-level locking, cro
 ## Phase 11 local implementation complete
 
 Added durable transactional email queue, bounded retries, metadata-only admin, token/payload cleanup, delivery command and read-only launch configuration audit. Updated deployment instructions. All 42 tests passed using in-memory email; migration applied locally. Development readiness audit correctly lists missing production settings. See PHASE_11_EMAIL_LAUNCH_READINESS.md. Real SMTP, bKash merchant acceptance and hosting remain external dependencies. Owner authorized periodic GitHub milestone pushes; no production deployment was requested or performed.
+
+## Phase 12 local backup/staging preparation complete
+
+Added private PostgreSQL/upload backup bundles, snapshot row-count manifests, checksums, local-only restore rehearsal and aggregate source-content audit. 46 tests passed; actual backup restored into a fresh temporary database with all 41 public table counts matching, and upload archives verified. Scratch database removed; source data unchanged. Audit found substantial missing source data, documented in PHASE_12_BACKUP_STAGING.md. Merchant/SMTP/hosting acceptance and final data reconciliation remain pending.
+
+Owner now requests GitHub push immediately after saved code/document changes. The initial Phase 12 checkpoint was committed and pushed before its verification run; final verification results are saved in a follow-up checkpoint. Private backup artifacts are excluded from Git.
