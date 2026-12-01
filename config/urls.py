@@ -24,6 +24,7 @@ from billing.catalog import cart, catalog, checkout
 from django.views.generic import RedirectView, TemplateView
 from billing.views import manage as manage_subscription
 from billing import gateway_views
+from .health import health
 
 
 class Pages(Sitemap):
@@ -56,6 +57,7 @@ class Pages(Sitemap):
 
 
 urlpatterns = [
+    path("healthz/", health, name="health"),
     path("billing/bkash/<int:pk>/pay/", gateway_views.pay, name="bkash-pay"),
     path("billing/bkash/<uuid:token>/return/", gateway_views.payment_return, name="bkash-return"),
     path("about/", TemplateView.as_view(template_name="about.html")),
