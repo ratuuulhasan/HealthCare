@@ -32,6 +32,17 @@ class ReviewRegressionTests(TestCase):
         self.chamber.save()
         self.assertEqual(list(search({"q": "Unique chamber hospital"})), [self.doctor])
 
+    def test_card_always_explains_booking_availability(self):
+        html = render_to_string("directory/card.html", {"d": self.doctor})
+        self.assertIn('#booking', html)
+        self.assertNotIn('booking-unavailable', html)
+        self.chamber.schedules.all().delete()
+        html = render_to_string("directory/card.html", {"d": self.doctor})
+        self.assertNotIn('#booking', html)
+        self.assertIn('booking-unavailable', html)
+        self.assertIn('aria-disabled="true"', html)
+        self.assertIn(self.doctor.get_absolute_url(), html)
+
     def test_card_shows_fee_range_without_empty_qualifications(self):
         self.doctor.min_fee, self.doctor.max_fee, self.doctor.degrees = 0, 500, ""
         html = render_to_string("directory/card.html", {"d": self.doctor})

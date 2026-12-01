@@ -140,6 +140,13 @@ class Doctor(Named):
     def get_absolute_url(self):
         return reverse("doctor", args=[self.slug])
 
+    @property
+    def booking_enabled(self):
+        return (
+            self.status == "approved" and self.active and bool(self.consultation_types)
+            and any(chamber.schedules.all() for chamber in self.chambers.all())
+        )
+
 
 class Chamber(models.Model):
     doctor = models.ForeignKey(

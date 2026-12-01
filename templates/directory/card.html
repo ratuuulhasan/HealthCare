@@ -12,5 +12,5 @@
   {% if d.score or d.experience %}<p>{% if d.score %}★ {{ d.score|floatformat:1 }} {% endif %}{% if d.experience %}{{ d.experience }} বছরের অভিজ্ঞতা{% endif %}</p>{% endif %}
   <p><i class="bi bi-wallet2"></i> {% if d.min_fee != None %}ফি ৳{{ d.min_fee }}{% if d.max_fee != None and d.max_fee > d.min_fee %} – ৳{{ d.max_fee }}{% endif %}{% else %}ফি জানতে যোগাযোগ করুন{% endif %}</p>
   </div>
-  <div class="doctor-actions"><a href="{{ d.get_absolute_url }}">প্রোফাইল দেখুন <span aria-hidden="true">→</span></a>{% if d.chambers.all and d.consultation_types %}<a href="{{ d.get_absolute_url }}#booking"><i class="bi bi-calendar2" aria-hidden="true"></i> বুকিং করুন</a>{% endif %}</div>
+  <div class="doctor-actions"><a href="{{ d.get_absolute_url }}">প্রোফাইল দেখুন <span aria-hidden="true">→</span></a>{% if d.booking_enabled %}<a href="{{ d.get_absolute_url }}#booking"><i class="bi bi-calendar2" aria-hidden="true"></i> বুকিং করুন</a>{% else %}<span class="booking-unavailable" aria-disabled="true" title="অনলাইন বুকিংয়ের জন্য চেম্বার, সময়সূচি ও পরামর্শের তথ্য প্রয়োজন।">বুকিং চালু নেই</span>{% endif %}</div>
 </article>
