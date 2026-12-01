@@ -145,3 +145,25 @@ document.querySelectorAll('input[type="password"]').forEach(field => {
   field.after(control);
 });
 document.querySelector('.form-error-summary')?.focus();
+
+// Profile tools use native capabilities; failed clipboard access keeps the URL selectable.
+const profileLink = document.getElementById('profile-share-url');
+const shareStatus = document.querySelector('.profile-share-status');
+async function copyProfileLink() {
+  if (!profileLink) return;
+  try {
+    await navigator.clipboard.writeText(profileLink.value);
+    shareStatus.textContent = 'লিংক কপি হয়েছে।';
+  } catch {
+    profileLink.focus(); profileLink.select();
+    shareStatus.textContent = 'লিংক নির্বাচন করা হয়েছে। কপি করুন।';
+  }
+}
+document.querySelector('[data-profile-copy]')?.addEventListener('click', copyProfileLink);
+document.querySelector('[data-profile-share]')?.addEventListener('click', async () => {
+  if (navigator.share && profileLink) {
+    try { await navigator.share({title: document.title, url: profileLink.value}); }
+    catch (error) { if (error.name !== 'AbortError') await copyProfileLink(); }
+  } else await copyProfileLink();
+});
+document.querySelector('[data-profile-print]')?.addEventListener('click', () => window.print());
